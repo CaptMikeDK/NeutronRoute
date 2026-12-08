@@ -359,8 +359,8 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
 ### `mockups/` — HTML design mockups
 - Static browser mockups of the overlay panel, no build step. `mockup_v3.html` is
   the current one and mirrors the shipping code: geometry and colours copied from
-  `overlay_panel.py`, all six states plus the GUARD badge, in-game placement and a
-  colour/hotkey reference. `mockup_v2.html`, `mockup.html` and `panel_preview.html`
+  `overlay_panel.py`, all six states plus the GUARD badge and a colour/hotkey
+  reference. `mockup_v2.html`, `mockup.html` and `panel_preview.html`
   are earlier concepts kept for history.
 - `Eurocaps.ttf` (the real HUD font) is deliberately **not** committed — it is a
   third-party font from the EDMCModernOverlay install; the mockups fall back to a

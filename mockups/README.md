@@ -8,7 +8,7 @@ vertically centred) used on the repo front page.
 
 | File | What it is |
 | --- | --- |
-| `mockup_v3.html` | **Current.** Faithful to the shipping code: every geometry value and colour copied from `overlay_panel.py` (PANEL_W 400, PAD 8, HEADER_H 20, LINE_H 22, NEXT_BOX_H 52, STRIP_H 16, AUTO_BOX_H 22, DOT_R 4), all panel states, in-game placement, colour/hotkey reference. |
+| `mockup_v3.html` | **Current.** Faithful to the shipping code: every geometry value and colour copied from `overlay_panel.py` (PANEL_W 400, PAD 8, HEADER_H 20, LINE_H 22, NEXT_BOX_H 52, STRIP_H 16, AUTO_BOX_H 22, DOT_R 4), all panel states, colour/hotkey reference. |
 | `mockup_v2.html` | Earlier concept (300 px, web fonts). The shipped panel widened it to 400 px for Eurocaps metrics. |
 | `mockup.html` | First concept. |
 | `panel_preview.html` | Early single-panel preview. |
