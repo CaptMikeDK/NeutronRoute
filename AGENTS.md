@@ -420,7 +420,11 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
   installed there). The bare `python` on PATH is **3.15.2** — do NOT use it for
   pytest / py_compile: 3.15 accepts things 3.13 rejects, which once let a broken
   import slip through to EDMC. Its `marshal`/`dis` also cannot load EDMC's 3.13
-  `.pyc` files — read EDMC source from GitHub raw URLs instead.
+  `.pyc` files — read EDMC source from GitHub raw URLs instead. **3.13.17 is the
+  last 3.13 release with a Windows binary** (PEP 719: 3.13 is security-fixes-only
+  now — source-only releases until Oct 2028), so `py install --update 3.13` will
+  always report up-to-date; EDMC itself bundles 3.13.11 (same minor series, so the
+  stdlib surface matches).
 - **EDMC bundles Python 3.13** (`python313.dll`), which is *older* than the dev
   machine's 3.15.2. Its `ctypes.wintypes` is missing attributes that newer CPython
   added — notably `HCURSOR` (also `HCONV`, `HCONVLIST`, `HDDEDATA`, `HDROP`,
