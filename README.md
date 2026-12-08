@@ -29,10 +29,17 @@ ports and no shared state — it runs happily alongside other EDMC plugins.
   vehicle feed (Status.json), including jet-cone and FSD-injection supercharges and
   Guardian FSD-booster inference.
 - **Spansh plotting** — POST a route request, poll for the result, load the legs.
-- **Ask-first prompt** — when the game already has a route plotted, the panel offers
-  to plot a neutron route to the same destination; you confirm or dismiss in chat.
-  It only appears when the route is actually plotable (at least the minimum distance
-  and a live jump range), so it never offers a plot that would be rejected.
+- **Auto-plot on long routes** (default: **on**) — when you plot a game route ≥
+  `min_ly` (default 1000 ly), the plugin automatically starts the Spansh neutron
+  route plot without the ask-first confirmation. Respects all plot guards (minimum
+  distance, jump range, dismissed destinations) and prevents re-triggering on the
+  same destination. Disable with `neutronroute_autoask = 0` if you prefer the
+  ask-first prompt.
+- **Ask-first prompt** — when the game already has a route plotted (but auto-plot
+  is off or the route is below `min_ly`), the panel offers to plot a neutron route
+  to the same destination; you confirm or dismiss in chat. It only appears when the
+  route is actually plotable (at least the minimum distance and a live jump range),
+  so it never offers a plot that would be rejected.
 - **Guarded auto-plot** (optional, **off by default**) — synthesizes the keystroke /
   mouse sequence that plots the next leg in the galaxy map. Only fires when the game
   window is in the foreground and the journal says you are not docked / in a station.
@@ -120,9 +127,11 @@ messages produce):
 Typical flow:
 
 1. Plot a route in the game's galaxy map (as you normally would).
-2. The panel notices and asks: *"Plot a neutron route to `<dest>`?"*
-3. Send `!nr yes` (or `!nr plot`). Spansh is asked for a neutron highway and the legs
-   load into the panel.
+2. If the route is ≥ `min_ly` and **auto-plot long routes** is on (the default), the
+   plugin automatically starts plotting the neutron route. Otherwise the panel asks:
+   *"Plot a neutron route to `<dest>`?"*
+3. Send `!nr yes` (or `!nr plot`) if prompted. Spansh is asked for a neutron highway
+   and the legs load into the panel.
 4. Fly the jumps. On each arrival the panel advances; with **auto-plot** on it also
    drives the galaxy map for you, or with **copy** on it puts the next waypoint on your
    clipboard.
@@ -201,6 +210,11 @@ must be a distinct combination, or Windows will only honour the first one regist
 
 ## Caveats
 
+- **Auto-plot on long routes fires automatically.** When you plot a game route ≥
+  `min_ly`, the plugin immediately queries Spansh without asking. This is the
+  default behaviour; disable it with `neutronroute_autoask = 0` if you prefer the
+  ask-first prompt. The feature respects all plot guards (minimum distance, jump
+  range, dismissed destinations) and will not re-trigger on the same destination.
 - **Auto-plot uses synthesized input.** It moves your real keyboard/mouse focus into
   the game. It is guarded (foreground check + journal "not docked / not in station"
   check) and **off by default**, but while it runs do not touch input. Test it in a
