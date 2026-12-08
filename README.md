@@ -145,6 +145,7 @@ plugins' keys).
 | Supercharge          | `neutronroute_supercharge` | 4       | Spansh supercharge multiplier: `4` or `6`.                      |
 | Copy next waypoint   | `neutronroute_copy`        | on      | On arrival, copy the next system name to the clipboard.         |
 | Auto-plot            | `neutronroute_autoplot`    | **off** | Drive the galaxy map with synthesized input (see caveats).      |
+| Auto-plot long routes| `neutronroute_autoask`     | on      | Automatically plot a neutron route when the game route is ≥ min_ly. |
 | Auto-plot delay (ms) | `neutronroute_autoplot_delay` | 400 | Pause between synthesized keystrokes.                          |
 | Panel X / Y          | `neutronroute_panel_x/y`   | 24 / 24 | Panel anchor in **screen pixels**. X = left margin; Y = fallback anchor — the panel is **vertically centred** automatically whenever the screen height is known. |
 | Show idle hint       | `neutronroute_show_idle`   | off     | Show a hint line when there is no route.                        |

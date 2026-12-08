@@ -7,6 +7,7 @@ import pytest
 from neutron_config import (
     ALL_KEYS,
     DEFAULTS,
+    KEY_AUTOASK,
     KEY_AUTOLOT,
     KEY_COPY,
     KEY_ENABLED,
@@ -31,6 +32,11 @@ class TestKeysAndDefaults:
         assert DEFAULTS[KEY_AUTOLOT] == "0"
         assert Settings().autoplot is False
 
+    def test_autoask_defaults_on(self):
+        # Auto-plot-on-long-route ships enabled (the user's explicit request).
+        assert DEFAULTS[KEY_AUTOASK] == "1"
+        assert Settings().autoask is True
+
     def test_default_values(self):
         s = Settings()
         assert s.enabled is True
@@ -38,6 +44,7 @@ class TestKeysAndDefaults:
         assert s.supercharge == 4
         assert s.copy is True
         assert s.autoplot is False
+        assert s.autoask is True
         assert s.autoplot_delay_ms == 400
         assert s.panel_x == 24
         assert s.panel_y == 24

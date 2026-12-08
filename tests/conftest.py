@@ -158,6 +158,7 @@ def plugin(tmp_path, monkeypatch):
     load._game_route.update({"route": [], "index": 0, "current": None, "current_pos": None})
     load._dismissed = None
     load._plotting = False
+    load._autoask_done = None
     load._chat_seq = 0
     load._cmdr = ""
     load._prefs_vars = {}
@@ -176,6 +177,7 @@ def plugin(tmp_path, monkeypatch):
     # Leave the module clean for the next test even if an assertion failed.
     load._plotting = False
     load._dismissed = None
+    load._autoask_done = None
     load._overlay = None
     load._panel = None
     load._chat = None

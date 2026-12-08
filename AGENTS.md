@@ -137,12 +137,12 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
 
 ### `neutron_config.py` — settings keys + typed view
 - `KEY_*` constants and `ALL_KEYS` tuple. Keys: `neutronroute_{enabled, min_ly,
-  supercharge, copy, autoplot, autoplot_delay, panel_x, panel_y, show_idle,
+  supercharge, copy, autoplot, autoask, autoplot_delay, panel_x, panel_y, show_idle,
   route_btn_x, route_btn_y}`.
-- `DEFAULTS: dict[str, str]` — `1 / 1000 / 4 / 1 / 0 / 400 / 24 / 24 / 0 / 62 / 93`.
-  Note **autoplot defaults to `"0"` (off)**.
+- `DEFAULTS: dict[str, str]` — `1 / 1000 / 4 / 1 / 0 / 1 / 400 / 24 / 24 / 0 / 62 / 93`.
+  Note **autoplot defaults to `"0"` (off)**, **autoask defaults to `"1"` (on)**.
 - `Settings` — **frozen** dataclass. Fields: `enabled: bool=True`, `min_ly: float=1000`,
-  `supercharge: int=4`, `copy: bool=True`, `autoplot: bool=False`,
+  `supercharge: int=4`, `copy: bool=True`, `autoplot: bool=False`, `autoask: bool=True`,
   `autoplot_delay_ms: int=400`, `panel_x: int=24`, `panel_y: int=24`,
   `show_idle: bool=False`, `route_btn_x: float=62.0`, `route_btn_y: float=93.0`.
 - `Settings.from_mapping(values)` — missing/empty keys fall back to `DEFAULTS`;

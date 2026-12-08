@@ -43,6 +43,7 @@ from jump_range import JumpRange
 from neutron_autoplot import plot_next_leg
 from neutron_config import (
     DEFAULTS,
+    KEY_AUTOASK,
     KEY_AUTOLOT,
     KEY_AUTOLOT_DELAY,
     KEY_COPY,
@@ -96,6 +97,12 @@ _game_route: dict[str, Any] = {"route": [], "index": 0, "current": None, "curren
 #: Set when the user dismissed the ask-state prompt (a destination name, not a
 #: bool); cleared on a new plot or a CMDR change.
 _dismissed: str | None = None
+
+#: Destination the auto-ask feature has already auto-plotted (see
+#: :func:`_maybe_auto_plot`). Prevents the same game route re-triggering a
+#: Spansh plot on every NavRoute event; cleared on a new destination, a
+#: NavRouteClear or a CMDR change.
+_autoask_done: str | None = None
 
 #: True while a Spansh plot request is in flight (guards double-plot).
 _plotting = False
@@ -337,6 +344,7 @@ def _nav_route_load(attempts_left: int = 6) -> None:
         jumps = (_state.data.get("jumps") or []) if _state else []
         idx = (_state.data.get("index") or 0) if _state else 0
         expected = (jumps[idx].get("system") if 0 <= idx < len(jumps) else None) or ""
+    _maybe_auto_plot()
     if not armed:
         return
     # Verify the plotted route really starts at the expected next leg.
@@ -441,9 +449,11 @@ def _handle_journal_entry(entry: dict[str, Any]) -> None:
         return
 
     if event == "NavRouteClear":
+        global _autoask_done
         with _lock:
             _game_route["route"] = []
             _game_route["index"] = 0
+            _autoask_done = None
         return
 
     if event == "JetConeBoost":
@@ -521,6 +531,54 @@ def _cmd_plot() -> None:
         name="NeutronRoute-Plot",
         daemon=True,
     ).start()
+
+
+def _maybe_auto_plot() -> None:
+    """Auto-plot the neutron route when a long game route is plotted.
+
+    Called after a :func:`_nav_route_load` installs a fresh game route. Fires
+    :func:`_cmd_plot` (the same path ``!nr yes`` uses) when the route is at
+    least ``min_ly`` long and every plot guard would pass, so the ask-first
+    prompt is skipped for routes worth plotting. Gated by
+    ``neutronroute_autoask`` (on by default).
+
+    Guards (all must hold):
+
+    * the plugin is enabled and ``autoask`` is on;
+    * nothing is already plotting;
+    * the game route has a destination that is not the current system and has
+      jumps remaining;
+    * the route clears ``min_ly`` (when ``min_ly > 0``);
+    * a live jump range is available (else the plot would be rejected);
+    * the destination was not dismissed (``!nr no``);
+    * this destination has not already been auto-plotted.
+    """
+    global _autoask_done
+    if not _settings.enabled or not _settings.autoask:
+        return
+    with _lock:
+        if _plotting:
+            return
+        summary = _game_route_summary()
+        destination = summary.get("destination")
+        if not destination:
+            return
+        if destination == summary.get("current"):
+            return  # already there
+        if not (summary.get("jumps_remaining", 0) > 0):
+            return  # nothing left to fly
+        if _settings.min_ly > 0 and summary.get("total_distance", 0.0) < _settings.min_ly:
+            return  # below the neutron minimum
+        jump_range = summary.get("jump_range")
+        if jump_range is None or jump_range <= 0:
+            return  # no live range (on foot / in an SRV) - the plot would be rejected
+        if _dismissed == destination:
+            return  # the user said no to this destination
+        if _autoask_done == destination:
+            return  # already auto-plotted for this destination
+        _autoask_done = destination
+    _chat_reply(f"AUTO-PLOTTING {destination}")
+    _cmd_plot()
 
 
 def _cmd_yes() -> None:
@@ -1038,6 +1096,7 @@ def plugin_prefs(parent, cmdr, is_beta):
     check("Panel enabled", KEY_ENABLED, s.enabled)
     check("Copy next waypoint to clipboard", KEY_COPY, s.copy)
     check("Auto-plot (SendInput, off by default)", KEY_AUTOLOT, s.autoplot)
+    check("Auto-plot long routes (≥ min_ly)", KEY_AUTOASK, s.autoask)
     check("Show idle hint", KEY_SHOW_IDLE, s.show_idle)
     entry("Minimum route distance (ly)", KEY_MIN_LY, s.min_ly)
     entry("Supercharge (4 or 6)", KEY_SUPERCHARGE, s.supercharge)
@@ -1124,11 +1183,12 @@ def dashboard_entry(cmdr: str, is_beta: bool, entry: dict[str, Any]) -> None:
 
 def cmdr_changed(cmdr: str, is_beta: bool) -> None:
     """EDMC hook: the logged-in CMDR changed — reset all route state."""
-    global _cmdr, _dismissed, _plotting
+    global _cmdr, _dismissed, _plotting, _autoask_done
     _cmdr = cmdr or ""
     with _lock:
         _dismissed = None
         _plotting = False
+        _autoask_done = None
         if _state is not None:
             _state.clear()
             _state.save()

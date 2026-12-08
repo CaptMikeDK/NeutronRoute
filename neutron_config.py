@@ -22,6 +22,7 @@ KEY_SUPERCHARGE = "neutronroute_supercharge"
 KEY_COPY = "neutronroute_copy"
 KEY_AUTOLOT = "neutronroute_autoplot"
 KEY_AUTOLOT_DELAY = "neutronroute_autoplot_delay"
+KEY_AUTOASK = "neutronroute_autoask"
 KEY_PANEL_X = "neutronroute_panel_x"
 KEY_PANEL_Y = "neutronroute_panel_y"
 KEY_SHOW_IDLE = "neutronroute_show_idle"
@@ -35,6 +36,7 @@ ALL_KEYS = (
     KEY_COPY,
     KEY_AUTOLOT,
     KEY_AUTOLOT_DELAY,
+    KEY_AUTOASK,
     KEY_PANEL_X,
     KEY_PANEL_Y,
     KEY_SHOW_IDLE,
@@ -52,6 +54,7 @@ DEFAULTS: dict[str, str] = {
     KEY_COPY: "1",
     KEY_AUTOLOT: "0",
     KEY_AUTOLOT_DELAY: "400",
+    KEY_AUTOASK: "1",
     KEY_PANEL_X: "24",
     KEY_PANEL_Y: "24",
     KEY_SHOW_IDLE: "0",
@@ -91,6 +94,7 @@ class Settings:
     copy: bool = True
     autoplot: bool = False
     autoplot_delay_ms: int = 400
+    autoask: bool = True
     panel_x: int = 24
     panel_y: int = 24
     show_idle: bool = False
@@ -121,6 +125,7 @@ class Settings:
             copy=_as_flag(raw(KEY_COPY), True),
             autoplot=_as_flag(raw(KEY_AUTOLOT), False),
             autoplot_delay_ms=max(0, _as_int(raw(KEY_AUTOLOT_DELAY), 400)),
+            autoask=_as_flag(raw(KEY_AUTOASK), True),
             panel_x=_as_int(raw(KEY_PANEL_X), 24),
             panel_y=_as_int(raw(KEY_PANEL_Y), 24),
             show_idle=_as_flag(raw(KEY_SHOW_IDLE), False),

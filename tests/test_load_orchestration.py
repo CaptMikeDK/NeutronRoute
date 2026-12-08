@@ -298,13 +298,26 @@ def _feed_range(plugin, max_jump_range=50.0, fuel_main=32.0):
     _dashboard(plugin, {"Fuel": {"FuelMain": fuel_main, "FuelReservoir": 0.0}, "Cargo": 0, "Flags": 0})
 
 
-def _set_game_route(plugin, systems):
+def _set_game_route(plugin, systems, total_distance=None):
+    """Set up a game route. If total_distance is given, scale StarPos to match."""
+    route = []
+    if total_distance is not None:
+        # Scale the route so the total distance matches.
+        n_legs = len(systems) - 1
+        if n_legs > 0:
+            leg_distance = total_distance / n_legs
+            for i, s in enumerate(systems):
+                route.append({"StarSystem": s, "StarPos": [float(i) * leg_distance, 0.0, 0.0]})
+        else:
+            route = [{"StarSystem": s, "StarPos": [0.0, 0.0, 0.0]} for s in systems]
+    else:
+        route = [{"StarSystem": s, "StarPos": [float(i), 0.0, 0.0]} for i, s in enumerate(systems)]
     plugin._game_route.update(
         {
-            "route": [{"StarSystem": s, "StarPos": [float(i), 0.0, 0.0]} for i, s in enumerate(systems)],
+            "route": route,
             "index": 0,
             "current": systems[0],
-            "current_pos": [0.0, 0.0, 0.0],
+            "current_pos": route[0]["StarPos"],
         }
     )
 
@@ -364,6 +377,165 @@ class TestChatPlot:
         _feed_range(plugin)
         _sendtext(plugin, "!nr yes")
         assert _wait_for(lambda: plugin._state.data.get("active") is True)
+
+
+class TestAutoPlot:
+    """Tests for the auto-plot-on-long-route feature (neutronroute_autoask)."""
+
+    def test_auto_plot_triggers_on_long_route(self, plugin, patched, monkeypatch):
+        """A route >= min_ly triggers auto-plot when autoask is on."""
+        plugin._settings = _mk_settings(autoask=True, min_ly=1000.0)
+        plugin._game_route["current"] = "Alpha Centauri"
+        # Patch _read_nav_route to return a route with enough distance.
+        monkeypatch.setattr(
+            plugin,
+            "_read_nav_route",
+            lambda: {
+                "Route": [
+                    {"StarSystem": "Alpha Centauri", "StarPos": [0.0, 0.0, 0.0]},
+                    {"StarSystem": "Sol", "StarPos": [1500.0, 0.0, 0.0]},
+                ]
+            },
+        )
+        _feed_range(plugin)
+        # Fire the NavRoute event to trigger _nav_route_load -> _maybe_auto_plot.
+        _journal(plugin, {"event": "NavRoute"})
+        # The worker runs on its own thread; wait for it to finish.
+        assert _wait_for(lambda: plugin._state.data.get("active") is True)
+        assert plugin._state.data["destination"] == "Sol"
+        assert patched["plot_route"], "plot_route should have been called"
+
+    def test_auto_plot_respects_min_ly_gate(self, plugin, patched, monkeypatch):
+        """A route < min_ly does not trigger auto-plot."""
+        plugin._settings = _mk_settings(autoask=True, min_ly=1000.0)
+        plugin._game_route["current"] = "Alpha Centauri"
+        # Patch _read_nav_route to return a short route.
+        monkeypatch.setattr(
+            plugin,
+            "_read_nav_route",
+            lambda: {
+                "Route": [
+                    {"StarSystem": "Alpha Centauri", "StarPos": [0.0, 0.0, 0.0]},
+                    {"StarSystem": "Sol", "StarPos": [500.0, 0.0, 0.0]},
+                ]
+            },
+        )
+        _feed_range(plugin)
+        _journal(plugin, {"event": "NavRoute"})
+        # Give the worker a moment to (not) run.
+        assert not _wait_for(lambda: plugin._state.data.get("active") is True, timeout=0.1)
+        assert not patched["plot_route"]
+
+    def test_auto_plot_disabled_by_setting(self, plugin, patched, monkeypatch):
+        """Auto-plot does not fire when autoask is off."""
+        plugin._settings = _mk_settings(autoask=False, min_ly=1000.0)
+        plugin._game_route["current"] = "Alpha Centauri"
+        monkeypatch.setattr(
+            plugin,
+            "_read_nav_route",
+            lambda: {
+                "Route": [
+                    {"StarSystem": "Alpha Centauri", "StarPos": [0.0, 0.0, 0.0]},
+                    {"StarSystem": "Sol", "StarPos": [1500.0, 0.0, 0.0]},
+                ]
+            },
+        )
+        _feed_range(plugin)
+        _journal(plugin, {"event": "NavRoute"})
+        assert not _wait_for(lambda: plugin._state.data.get("active") is True, timeout=0.1)
+        assert not patched["plot_route"]
+
+    def test_auto_plot_no_retrigger_same_destination(self, plugin, patched, monkeypatch):
+        """The same destination is not auto-plotted twice."""
+        plugin._settings = _mk_settings(autoask=True, min_ly=1000.0)
+        plugin._game_route["current"] = "Alpha Centauri"
+        monkeypatch.setattr(
+            plugin,
+            "_read_nav_route",
+            lambda: {
+                "Route": [
+                    {"StarSystem": "Alpha Centauri", "StarPos": [0.0, 0.0, 0.0]},
+                    {"StarSystem": "Sol", "StarPos": [1500.0, 0.0, 0.0]},
+                ]
+            },
+        )
+        _feed_range(plugin)
+        _journal(plugin, {"event": "NavRoute"})
+        assert _wait_for(lambda: plugin._state.data.get("active") is True)
+        assert len(patched["plot_route"]) == 1
+        # Fire NavRoute again for the same destination.
+        _journal(plugin, {"event": "NavRoute"})
+        # Should not trigger a second plot.
+        assert len(patched["plot_route"]) == 1
+
+    def test_auto_plot_respects_dismissed(self, plugin, patched, monkeypatch):
+        """A dismissed destination is not auto-plotted."""
+        plugin._settings = _mk_settings(autoask=True, min_ly=1000.0)
+        plugin._game_route["current"] = "Alpha Centauri"
+        monkeypatch.setattr(
+            plugin,
+            "_read_nav_route",
+            lambda: {
+                "Route": [
+                    {"StarSystem": "Alpha Centauri", "StarPos": [0.0, 0.0, 0.0]},
+                    {"StarSystem": "Sol", "StarPos": [1500.0, 0.0, 0.0]},
+                ]
+            },
+        )
+        _feed_range(plugin)
+        # Dismiss the destination.
+        plugin._dismissed = "Sol"
+        _journal(plugin, {"event": "NavRoute"})
+        assert not _wait_for(lambda: plugin._state.data.get("active") is True, timeout=0.1)
+        assert not patched["plot_route"]
+
+    def test_auto_plot_clears_on_nav_route_clear(self, plugin, patched, monkeypatch):
+        """NavRouteClear resets _autoask_done so a re-plot can trigger."""
+        plugin._settings = _mk_settings(autoask=True, min_ly=1000.0)
+        plugin._game_route["current"] = "Alpha Centauri"
+        monkeypatch.setattr(
+            plugin,
+            "_read_nav_route",
+            lambda: {
+                "Route": [
+                    {"StarSystem": "Alpha Centauri", "StarPos": [0.0, 0.0, 0.0]},
+                    {"StarSystem": "Sol", "StarPos": [1500.0, 0.0, 0.0]},
+                ]
+            },
+        )
+        _feed_range(plugin)
+        _journal(plugin, {"event": "NavRoute"})
+        assert _wait_for(lambda: plugin._state.data.get("active") is True)
+        assert plugin._autoask_done == "Sol"
+        # Clear the route.
+        _journal(plugin, {"event": "NavRouteClear"})
+        assert plugin._autoask_done is None
+        # Re-plot the same destination should trigger again.
+        _journal(plugin, {"event": "NavRoute"})
+        assert _wait_for(lambda: plugin._state.data.get("active") is True)
+        assert len(patched["plot_route"]) == 2
+
+    def test_auto_plot_clears_on_cmdr_changed(self, plugin, patched, monkeypatch):
+        """cmdr_changed resets _autoask_done."""
+        plugin._settings = _mk_settings(autoask=True, min_ly=1000.0)
+        plugin._game_route["current"] = "Alpha Centauri"
+        monkeypatch.setattr(
+            plugin,
+            "_read_nav_route",
+            lambda: {
+                "Route": [
+                    {"StarSystem": "Alpha Centauri", "StarPos": [0.0, 0.0, 0.0]},
+                    {"StarSystem": "Sol", "StarPos": [1500.0, 0.0, 0.0]},
+                ]
+            },
+        )
+        _feed_range(plugin)
+        _journal(plugin, {"event": "NavRoute"})
+        assert _wait_for(lambda: plugin._state.data.get("active") is True)
+        assert plugin._autoask_done == "Sol"
+        # Change CMDR.
+        plugin.cmdr_changed("OtherCMDR", False)
+        assert plugin._autoask_done is None
 
 
 class TestChatNoCancel:
