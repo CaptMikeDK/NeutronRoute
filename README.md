@@ -207,6 +207,9 @@ must be a distinct combination, or Windows will only honour the first one regist
   after their TTL. Tearing the plugin down clears every id it owns.
 - Route state persists to `neutron_route.json` in the plugin folder so an in-progress
   highway survives an EDMC restart.
+- The panel's visual design is documented in [`mockups/`](mockups/) — self-contained
+  HTML pages showing every panel state; open `mockups/mockup_v3.html` for a faithful
+  preview of the shipped panel.
 
 ## Caveats
 

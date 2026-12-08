@@ -1,0 +1,189 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Neutron Route - Standalone Panel Mockup v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { background:#0a0c10; margin:0; padding:26px; font-family:'Rajdhani',Arial,sans-serif; color:#cfd6dd; }
+  h1 { color:#cfd6dd; font:700 18px 'Orbitron',Arial,sans-serif; letter-spacing:2px; text-transform:uppercase; margin:0 0 6px 0; }
+  .sub { color:#8a949e; font-size:13px; margin-bottom:8px; max-width:900px; }
+  h2 { color:#ff7a00; font:700 13px 'Orbitron',Arial,sans-serif; letter-spacing:2px; text-transform:uppercase; margin:34px 0 14px 0; }
+  .row { display:flex; gap:26px; align-items:flex-start; flex-wrap:wrap; }
+  .state { display:flex; flex-direction:column; gap:8px; }
+  .stateLabel { color:#8a949e; font:600 10px 'Orbitron',Arial,sans-serif; letter-spacing:2px; text-transform:uppercase; }
+  .stateLabel b { color:#00e5ff; }
+
+  /* ===== Standalone Neutron Route panel - same scheme as Route Map ===== */
+  .panel-neutron_route { width:300px; --rm-op:0.85; }
+  .panel-neutron_route .nrBox {
+    position:relative; box-sizing:border-box; width:300px; padding:8px;
+    background:rgba(8,10,14,var(--rm-op));
+    border:1px solid rgba(255,122,0,calc(0.15 + 0.35 * var(--rm-op)));
+    font-family:'Rajdhani','Arial',sans-serif;
+    text-shadow:0 0 3px #000, 0 0 2px #000;
+  }
+  .nrHead { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .nrTitle { font:700 12px 'Orbitron',Arial,sans-serif; letter-spacing:2px; color:#ff7a00; text-transform:uppercase; }
+  .nrBadge { font:700 9px 'Orbitron',Arial,sans-serif; letter-spacing:1px; padding:2px 7px; border-radius:2px; border:1px solid; }
+  .nrBadge.idle     { color:#8a949e; border-color:rgba(138,148,158,0.5); background:rgba(138,148,158,0.08); }
+  .nrBadge.plotting { color:#ff7a00; border-color:rgba(255,122,0,0.6);  background:rgba(255,122,0,0.10); }
+  .nrBadge.active   { color:#8cc8ff; border-color:rgba(140,200,255,0.6); background:rgba(140,200,255,0.10); }
+  .nrBadge.skipped  { color:#ffd166; border-color:rgba(255,209,102,0.6); background:rgba(255,209,102,0.10); }
+  .nrBadge.none     { color:#ff6b6b; border-color:rgba(255,107,107,0.6); background:rgba(255,107,107,0.10); }
+  .nrInfo { color:#cfd6dd; font-size:13px; font-weight:600; margin-bottom:4px; }
+  .nrInfo b { color:#ffffff; }
+  .nrMeta { color:#8a949e; font-size:11px; letter-spacing:0.04em; margin-bottom:8px; }
+  .nrHint { color:#5c6670; font-size:10px; margin-top:6px; letter-spacing:0.03em; }
+  .nrBtn {
+    display:block; width:100%; box-sizing:border-box; padding:5px 8px; margin-top:6px;
+    background:rgba(255,122,0,0.08); border:1px solid rgba(255,122,0,0.55); color:#ff7a00;
+    font:700 11px 'Orbitron',Arial,sans-serif; letter-spacing:1.5px; text-transform:uppercase;
+    text-shadow:0 0 3px #000; cursor:pointer;
+  }
+  .nrBtn:hover { background:rgba(255,122,0,0.18); }
+  .nrBtn.ghost { border-color:rgba(138,148,158,0.4); color:#8a949e; background:transparent; }
+  .nrNext { background:rgba(140,200,255,0.07); border:1px solid rgba(140,200,255,0.35); padding:6px 8px; margin-bottom:6px; }
+  .nrNextLabel { color:#8cc8ff; font:700 9px 'Orbitron',Arial,sans-serif; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:3px; }
+  .nrNextSys { color:#ffffff; font-size:15px; font-weight:700; display:flex; justify-content:space-between; align-items:baseline; }
+  .nrDist { color:#8cc8ff; font-size:12px; font-weight:600; }
+  .nrNeutron { color:#bfe0ff; font-size:11px; margin-top:2px; }
+  .nrStrip { display:flex; align-items:center; gap:0; margin:6px 0 8px 0; height:14px; }
+  .nrStrip .seg { flex:1; height:2px; background:rgba(140,200,255,0.35); }
+  .nrStrip .dot { width:6px; height:6px; border-radius:50%; background:#bfe0ff; box-shadow:0 0 4px #8cc8ff; flex-shrink:0; }
+  .nrStrip .dot.dest { background:#00e5ff; box-shadow:0 0 5px #00e5ff; width:8px; height:8px; }
+  .nrStrip .dot.cur { background:#ff7a00; box-shadow:0 0 5px #ff7a00; width:8px; height:8px; }
+  .nrAuto { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; letter-spacing:0.04em; padding:4px 6px; border:1px solid; margin-bottom:4px; }
+  .nrAuto .adot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .nrAuto.ok    { color:#4ade80; border-color:rgba(74,222,128,0.4); background:rgba(74,222,128,0.06); }
+  .nrAuto.ok .adot { background:#4ade80; box-shadow:0 0 4px #4ade80; }
+  .nrAuto.warn  { color:#ffd166; border-color:rgba(255,209,102,0.4); background:rgba(255,209,102,0.06); }
+  .nrAuto.warn .adot { background:#ffd166; box-shadow:0 0 4px #ffd166; }
+  .nrAuto.err   { color:#ff6b6b; border-color:rgba(255,107,107,0.4); background:rgba(255,107,107,0.06); }
+  .nrAuto.err .adot { background:#ff6b6b; box-shadow:0 0 4px #ff6b6b; }
+  .nrCopy { color:#8a949e; font-size:10px; letter-spacing:0.04em; margin-bottom:2px; }
+  .nrSpin { display:flex; gap:5px; margin:4px 0 8px 0; }
+  .nrSpin .dot { width:7px; height:7px; border-radius:50%; background:#ff7a00; animation:nrpulse 1s infinite ease-in-out; }
+  .nrSpin .dot:nth-child(2) { animation-delay:0.2s; }
+  .nrSpin .dot:nth-child(3) { animation-delay:0.4s; }
+  @keyframes nrpulse { 0%,100% { opacity:0.25; } 50% { opacity:1; } }
+  /* ===== Settings mockup bits ===== */
+  .cfgTable { border-collapse:collapse; width:100%; font-size:12px; }
+  .cfgTable th { text-align:left; color:#ff7a00; font:700 9px 'Orbitron',Arial,sans-serif; letter-spacing:1px; text-transform:uppercase; border-bottom:1px solid rgba(255,122,0,0.4); padding:4px 8px; background:rgba(255,122,0,0.06); }
+  .cfgTable td { border-bottom:1px solid rgba(138,148,158,0.15); padding:5px 8px; color:#cfd6dd; }
+  .cfgTable tr.hl td { background:rgba(140,200,255,0.08); }
+  .cfgTable tr.hl td:first-child { color:#8cc8ff; font-weight:700; }
+  .hk { display:inline-block; padding:1px 7px; border:1px solid rgba(140,200,255,0.5); border-radius:2px; color:#8cc8ff; font-size:11px; font-weight:600; background:rgba(140,200,255,0.07); }
+  .hk.off { border-color:rgba(138,148,158,0.4); color:#8a949e; background:transparent; }
+  .hkEdit { color:#5c6670; font-size:10px; margin-left:6px; text-decoration:underline; cursor:pointer; }
+  .cfgNote { color:#5c6670; font-size:11px; margin-top:8px; max-width:620px; line-height:1.5; }
+</style>
+
+</head>
+<body>
+<h1>Neutron Route &mdash; Standalone Panel Mockup v2</h1>
+<div class="sub">New independent panel (not inside Route Map). Same colour scheme as Route Map: 300&nbsp;px, dark glass background, orange border, Rajdhani/Orbitron. Placeable like any other panel in Settings (drag, position, background opacity, layer order) with its own hotkey. Route Map itself stays pixel-identical.</div>
+
+<h2>The panel in its five states</h2>
+<div class="row">
+
+  <div class="state">
+    <div class="stateLabel"><b>1</b> &middot; Prompt &mdash; route &gt; 1000 ly</div>
+    <div class="panel-neutron_route"><div class="nrBox">
+      <div class="nrHead"><span class="nrTitle">Neutron Route</span><span class="nrBadge idle">IDLE</span></div>
+      <div class="nrInfo">Route total <b>3,412.6 ly</b> &mdash; over the 1,000 ly threshold.</div>
+      <div class="nrMeta">Ship max range 42.1 ly &middot; Supercharge &times;4</div>
+      <button class="nrBtn">Plot neutron route</button>
+      <div class="nrHint">Nothing is sent until you confirm. Uses Spansh, same as the game planner.</div>
+    </div></div>
+  </div>
+
+  <div class="state">
+    <div class="stateLabel"><b>2</b> &middot; Plotting</div>
+    <div class="panel-neutron_route"><div class="nrBox">
+      <div class="nrHead"><span class="nrTitle">Neutron Route</span><span class="nrBadge plotting">PLOTTING</span></div>
+      <div class="nrSpin"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="nrInfo">Querying Spansh route planner&hellip;</div>
+      <div class="nrMeta">3,412.6 ly &middot; range 42.1 ly &middot; SC &times;4 &middot; efficiency 60</div>
+      <div class="nrHint">Usually a few seconds. Long routes can take longer.</div>
+    </div></div>
+  </div>
+
+  <div class="state">
+    <div class="stateLabel"><b>3</b> &middot; Neutron route active</div>
+    <div class="panel-neutron_route"><div class="nrBox">
+      <div class="nrHead"><span class="nrTitle">Neutron Route</span><span class="nrBadge active">ACTIVE</span></div>
+      <div class="nrNext">
+        <div class="nrNextLabel">Next jump &middot; 3 / 187</div>
+        <div class="nrNextSys"><span>HIP 58895</span><span class="nrDist">18.4 ly</span></div>
+        <div class="nrNeutron">&#9883; Neutron star: HIP 58895 AB 1</div>
+      </div>
+      <div class="nrStrip"><span class="dot cur"></span><span class="seg"></span><span class="dot"></span><span class="seg"></span><span class="dot"></span><span class="seg"></span><span class="dot"></span><span class="seg"></span><span class="dot dest"></span></div>
+      <div class="nrAuto ok"><span class="adot"></span>AUTO-PLOT ON &mdash; waiting for arrival</div>
+      <div class="nrCopy">Next waypoint copied to clipboard</div>
+      <button class="nrBtn ghost">Cancel neutron route</button>
+    </div></div>
+  </div>
+
+  <div class="state">
+    <div class="stateLabel"><b>4</b> &middot; Auto-plot guard skipped</div>
+    <div class="panel-neutron_route"><div class="nrBox">
+      <div class="nrHead"><span class="nrTitle">Neutron Route</span><span class="nrBadge skipped">GUARD</span></div>
+      <div class="nrNext">
+        <div class="nrNextLabel">Next jump &middot; 4 / 187</div>
+        <div class="nrNextSys"><span>Wu Guinagi</span><span class="nrDist">21.7 ly</span></div>
+        <div class="nrNeutron">&#9883; Neutron star: Wu Guinagi A</div>
+      </div>
+      <div class="nrStrip"><span class="dot cur"></span><span class="seg"></span><span class="dot"></span><span class="seg"></span><span class="dot"></span><span class="seg"></span><span class="dot"></span><span class="seg"></span><span class="dot dest"></span></div>
+      <div class="nrAuto warn"><span class="adot"></span>AUTO-PLOT SKIPPED &mdash; Elite not in foreground</div>
+      <div class="nrCopy">Waypoint still copied &mdash; paste with Ctrl+V in the galaxy map</div>
+      <button class="nrBtn ghost">Cancel neutron route</button>
+    </div></div>
+  </div>
+
+  <div class="state">
+    <div class="stateLabel"><b>5</b> &middot; No neutron route found</div>
+    <div class="panel-neutron_route"><div class="nrBox">
+      <div class="nrHead"><span class="nrTitle">Neutron Route</span><span class="nrBadge none">NO ROUTE</span></div>
+      <div class="nrInfo">No neutron route found for this journey.</div>
+      <div class="nrMeta">range 42.1 ly &middot; SC &times;4 &middot; efficiency 60</div>
+      <div class="nrInfo" style="font-weight:500;color:#8a949e;font-size:12px;">Try: raise supercharge to &times;6, or plot from a closer system.</div>
+      <button class="nrBtn">Retry</button>
+      <button class="nrBtn ghost">Dismiss</button>
+    </div></div>
+  </div>
+
+</div>
+<h2>How it appears in Settings</h2>
+<div class="row">
+
+  <div class="state" style="max-width:640px;">
+    <div class="stateLabel">All panels table &mdash; new auto-generated row</div>
+    <table class="cfgTable">
+      <tr><th>Panel</th><th>Enabled</th><th>X %</th><th>Y %</th><th>Size %</th><th>BG %</th><th>Hotkey</th></tr>
+      <tr class="hl"><td>Neutron Route</td><td>&#10003;</td><td>48.4</td><td>8.3</td><td>100</td><td>85</td><td><span class="hk">Ctrl+Shift+N</span> <span class="hkEdit">change</span></td></tr>
+      <tr><td>Route Map</td><td>&#10003;</td><td>2.0</td><td>8.3</td><td>100</td><td>85</td><td><span class="hk">Ctrl+Shift+R</span> <span class="hkEdit">change</span></td></tr>
+      <tr><td>Combat</td><td>&#10003;</td><td>2.0</td><td>40.0</td><td>100</td><td>85</td><td><span class="hk">&mdash;</span> <span class="hkEdit">change</span></td></tr>
+    </table>
+    <div class="cfgNote">Dragging the panel in the layout preview updates X/Y. The hotkey cell captures a key combo and shows it; pressing it toggles the panel (same as all other panels). Layer order and background opacity work exactly like Route Map.</div>
+  </div>
+
+  <div class="state" style="max-width:420px;">
+    <div class="stateLabel">New &ldquo;Neutron Route&rdquo; settings section</div>
+    <table class="cfgTable">
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Ask before plotting neutron route</td><td><span class="hk">on</span></td></tr>
+      <tr><td>Minimum route distance (ly)</td><td><span class="hk">1000</span></td></tr>
+      <tr><td>Supercharge multiplier</td><td><span class="hk">4</span> (or 6)</td></tr>
+      <tr><td>Copy next waypoint on arrival</td><td><span class="hk">on</span></td></tr>
+      <tr><td>Auto-plot next leg (SendInput)</td><td><span class="hk off">off</span></td></tr>
+      <tr><td>Auto-plot delay (ms)</td><td><span class="hk">400</span></td></tr>
+      <tr><td>Route button position (screen %)</td><td><span class="hk">X 96.5 &middot; Y 92.0</span></td></tr>
+      <tr><td>&nbsp;</td><td><span class="hk">Test sequence</span></td></tr>
+    </table>
+    <div class="cfgNote">Auto-plot is off by default and only fires when: Elite is the foreground window, you are not docked/in menu, a neutron route is active, and it has not already fired for this arrival. &ldquo;Test sequence&rdquo; lets you calibrate the Route-button click position live.</div>
+  </div>
+
+</div>
+</body>
+</html>

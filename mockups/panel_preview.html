@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NeutronRoute — panel states (rendered from build_payloads)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  body { background:#0a0c10; color:#cfd6dd; font-family:Rajdhani,sans-serif; margin:0; padding:28px; }
+  h1 { font-family:Orbitron,sans-serif; font-size:16px; color:#ff7a00; letter-spacing:2px; margin:0 0 4px; }
+  p.sub { color:#8a949e; font-size:13px; margin:0 0 22px; }
+  .row { display:flex; flex-wrap:wrap; gap:26px; align-items:flex-start; }
+  .cell { }
+  .lbl { font-family:Orbitron,sans-serif; font-size:10px; letter-spacing:1.5px; color:#8a949e;
+         text-transform:uppercase; margin-bottom:8px; }
+  .panel { position:relative; background:rgba(8,10,14,0.85); }
+  .txt { position:absolute; white-space:nowrap; line-height:1.15; }
+  .orb { font-family:Orbitron,sans-serif; letter-spacing:1px; }
+  .raj { font-family:Rajdhani,sans-serif; }
+  .box { position:absolute; box-sizing:border-box; border:1px solid; }
+  .dot { position:absolute; border-radius:50%; }
+  .vect { position:absolute; }
+  .empty { color:#5c6670; font-size:12px; border:1px dashed #2a3038; padding:14px 18px; }
+</style>
+</head>
+<body>
+<h1>NEUTRON ROUTE — PANEL STATES</h1>
+<p class="sub">Rendered from the real <code>overlay_panel.build_payloads()</code> output
+(text / rect / circle / vect payloads), not a mockup. Fonts and rounded corners are
+preview-only approximations of the ModernOverlay rendering.</p>
+<div class="row">
+<div class="cell"><div class="lbl">Prompt (ask)</div>
+<div class="panel" style="width:300px;height:146px">
+<div class="box" style="left:0px;top:0px;width:300px;height:146px;background:#0a0d12;border-color:#a04e00"></div>
+<div class="txt orb" style="left:8px;top:8px;color:#ff7a00;font-size:11px;font-weight:700">NEUTRON ROUTE</div>
+<div class="txt orb" style="left:260px;top:8px;color:#8a949e;font-size:11px;font-weight:700">IDLE</div>
+<div class="txt raj" style="left:8px;top:28px;color:#cfd6dd;font-size:13px;font-weight:500">Plot a neutron route to Sol?</div>
+<div class="txt raj" style="left:8px;top:50px;color:#8a949e;font-size:13px;font-weight:500">Game route: 3413 ly, 7 jumps.</div>
+<div class="txt raj" style="left:8px;top:72px;color:#8a949e;font-size:13px;font-weight:500">Neutron minimum: 1000 ly.</div>
+<div class="txt raj" style="left:8px;top:94px;color:#8a949e;font-size:13px;font-weight:500">Your jump range: 42.1 ly.</div>
+<div class="txt raj" style="left:8px;top:116px;color:#4ade80;font-size:13px;font-weight:500">Confirm with !nr yes  -  dismiss with !nr no</div>
+</div></div>
+<div class="cell"><div class="lbl">Plotting</div>
+<div class="panel" style="width:300px;height:118px">
+<div class="box" style="left:0px;top:0px;width:300px;height:118px;background:#0a0d12;border-color:#a04e00"></div>
+<div class="txt orb" style="left:8px;top:8px;color:#ff7a00;font-size:11px;font-weight:700">NEUTRON ROUTE</div>
+<div class="txt orb" style="left:228px;top:8px;color:#ff7a00;font-size:11px;font-weight:700">PLOTTING</div>
+<div class="dot" style="left:5px;top:31px;width:6px;height:6px;background:#ff7a00"></div>
+<div class="dot" style="left:17px;top:31px;width:6px;height:6px;background:#ff7a00"></div>
+<div class="dot" style="left:29px;top:31px;width:6px;height:6px;background:#ff7a00"></div>
+<div class="txt raj" style="left:8px;top:44px;color:#cfd6dd;font-size:13px;font-weight:500">Querying Spansh route planner...</div>
+<div class="txt raj" style="left:8px;top:66px;color:#8a949e;font-size:13px;font-weight:500">to Sol</div>
+<div class="txt raj" style="left:8px;top:88px;color:#5c6670;font-size:13px;font-weight:500">Usually a few seconds. Long routes can take longer.</div>
+</div></div>
+<div class="cell"><div class="lbl">Active</div>
+<div class="panel" style="width:300px;height:170px">
+<div class="box" style="left:0px;top:0px;width:300px;height:170px;background:#0a0d12;border-color:#a04e00"></div>
+<div class="txt orb" style="left:8px;top:8px;color:#ff7a00;font-size:11px;font-weight:700">NEUTRON ROUTE</div>
+<div class="txt orb" style="left:244px;top:8px;color:#8cc8ff;font-size:11px;font-weight:700">ACTIVE</div>
+<div class="box" style="left:8px;top:28px;width:284px;height:52px;background:#0a0d12;border-color:#8cc8ff"></div>
+<div class="txt orb" style="left:14px;top:33px;color:#8cc8ff;font-size:11px;font-weight:700">NEXT JUMP  ·  3 / 5</div>
+<div class="txt raj" style="left:14px;top:48px;color:#ffffff;font-size:13px;font-weight:500">LTT 8760</div>
+<div class="txt raj" style="left:232px;top:48px;color:#8cc8ff;font-size:13px;font-weight:500">13.9 ly</div>
+<div class="txt raj" style="left:14px;top:64px;color:#bfe0ff;font-size:13px;font-weight:500">Neutron star: LTT 8760</div>
+<svg class="vect" style="left:0;top:0" width="300" height="170"><polyline points="8,88 64,88 121,88 178,88 235,88 292,88" fill="none" stroke="#bfe0ff" stroke-width="1"/></svg>
+<div class="dot" style="left:62px;top:86px;width:4px;height:4px;background:#bfe0ff"></div>
+<div class="dot" style="left:119px;top:86px;width:4px;height:4px;background:#bfe0ff"></div>
+<div class="dot" style="left:176px;top:86px;width:4px;height:4px;background:#bfe0ff"></div>
+<div class="dot" style="left:233px;top:86px;width:4px;height:4px;background:#bfe0ff"></div>
+<div class="dot" style="left:117px;top:84px;width:8px;height:8px;background:#ff7a00"></div>
+<div class="dot" style="left:287px;top:83px;width:10px;height:10px;background:#00e5ff"></div>
+<div class="box" style="left:8px;top:96px;width:284px;height:22px;background:#0a0d12;border-color:#4ade80"></div>
+<div class="dot" style="left:12px;top:104px;width:6px;height:6px;background:#4ade80"></div>
+<div class="txt raj" style="left:24px;top:101px;color:#4ade80;font-size:13px;font-weight:500">AUTO-PLOT ON — waiting for arrival</div>
+<div class="txt raj" style="left:8px;top:118px;color:#8a949e;font-size:13px;font-weight:500">Next waypoint copied to clipboard</div>
+<div class="txt raj" style="left:8px;top:140px;color:#5c6670;font-size:13px;font-weight:500">Cancel with !nr cancel</div>
+</div></div>
+<div class="cell"><div class="lbl">Guard-skipped</div>
+<div class="panel" style="width:300px;height:170px">
+<div class="box" style="left:0px;top:0px;width:300px;height:170px;background:#0a0d12;border-color:#a04e00"></div>
+<div class="txt orb" style="left:8px;top:8px;color:#ff7a00;font-size:11px;font-weight:700">NEUTRON ROUTE</div>
+<div class="txt orb" style="left:252px;top:8px;color:#ffd166;font-size:11px;font-weight:700">GUARD</div>
+<div class="box" style="left:8px;top:28px;width:284px;height:52px;background:#0a0d12;border-color:#8cc8ff"></div>
+<div class="txt orb" style="left:14px;top:33px;color:#8cc8ff;font-size:11px;font-weight:700">NEXT JUMP  ·  3 / 5</div>
+<div class="txt raj" style="left:14px;top:48px;color:#ffffff;font-size:13px;font-weight:500">LTT 8760</div>
+<div class="txt raj" style="left:232px;top:48px;color:#8cc8ff;font-size:13px;font-weight:500">13.9 ly</div>
+<div class="txt raj" style="left:14px;top:64px;color:#bfe0ff;font-size:13px;font-weight:500">Neutron star: LTT 8760</div>
+<svg class="vect" style="left:0;top:0" width="300" height="170"><polyline points="8,88 64,88 121,88 178,88 235,88 292,88" fill="none" stroke="#bfe0ff" stroke-width="1"/></svg>
+<div class="dot" style="left:62px;top:86px;width:4px;height:4px;background:#bfe0ff"></div>
+<div class="dot" style="left:119px;top:86px;width:4px;height:4px;background:#bfe0ff"></div>
+<div class="dot" style="left:176px;top:86px;width:4px;height:4px;background:#bfe0ff"></div>
+<div class="dot" style="left:233px;top:86px;width:4px;height:4px;background:#bfe0ff"></div>
+<div class="dot" style="left:117px;top:84px;width:8px;height:8px;background:#ff7a00"></div>
+<div class="dot" style="left:287px;top:83px;width:10px;height:10px;background:#00e5ff"></div>
+<div class="box" style="left:8px;top:96px;width:284px;height:22px;background:#0a0d12;border-color:#ffd166"></div>
+<div class="dot" style="left:12px;top:104px;width:6px;height:6px;background:#ffd166"></div>
+<div class="txt raj" style="left:24px;top:101px;color:#ffd166;font-size:13px;font-weight:500">AUTO-PLOT SKIPPED — game window not in foreground</div>
+<div class="txt raj" style="left:8px;top:118px;color:#8a949e;font-size:13px;font-weight:500">Next waypoint copied to clipboard</div>
+<div class="txt raj" style="left:8px;top:140px;color:#5c6670;font-size:13px;font-weight:500">Cancel with !nr cancel</div>
+</div></div>
+<div class="cell"><div class="lbl">No route (failed)</div>
+<div class="panel" style="width:300px;height:102px">
+<div class="box" style="left:0px;top:0px;width:300px;height:102px;background:#0a0d12;border-color:#a04e00"></div>
+<div class="txt orb" style="left:8px;top:8px;color:#ff7a00;font-size:11px;font-weight:700">NEUTRON ROUTE</div>
+<div class="txt orb" style="left:228px;top:8px;color:#ff6b6b;font-size:11px;font-weight:700">NO ROUTE</div>
+<div class="txt raj" style="left:8px;top:28px;color:#cfd6dd;font-size:13px;font-weight:500">No neutron route found for this journey.</div>
+<div class="txt raj" style="left:8px;top:50px;color:#8a949e;font-size:13px;font-weight:500">Try: raise supercharge, or plot from a closer system.</div>
+<div class="txt raj" style="left:8px;top:72px;color:#5c6670;font-size:13px;font-weight:500">Retry with !nr plot.</div>
+</div></div>
+<div class="cell"><div class="lbl">Off</div>
+<div class="panel" style="width:300px;height:58px">
+<div class="box" style="left:0px;top:0px;width:300px;height:58px;background:#0a0d12;border-color:#a04e00"></div>
+<div class="txt orb" style="left:8px;top:8px;color:#ff7a00;font-size:11px;font-weight:700">NEUTRON ROUTE</div>
+<div class="txt orb" style="left:268px;top:8px;color:#8a949e;font-size:11px;font-weight:700">OFF</div>
+<div class="txt raj" style="left:8px;top:28px;color:#8a949e;font-size:13px;font-weight:500">Switched off in settings.</div>
+</div></div>
+<div class="cell"><div class="lbl">Idle (hint on)</div>
+<div class="panel" style="width:300px;height:58px">
+<div class="box" style="left:0px;top:0px;width:300px;height:58px;background:#0a0d12;border-color:#a04e00"></div>
+<div class="txt orb" style="left:8px;top:8px;color:#ff7a00;font-size:11px;font-weight:700">NEUTRON ROUTE</div>
+<div class="txt orb" style="left:260px;top:8px;color:#8a949e;font-size:11px;font-weight:700">IDLE</div>
+<div class="txt raj" style="left:8px;top:28px;color:#8a949e;font-size:13px;font-weight:500">Plot a route in game, then !nr plot.</div>
+</div></div>
+</div>
+</body>
+</html>

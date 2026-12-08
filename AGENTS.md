@@ -232,7 +232,7 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
   disables the distance gate. Consequently the ask body only ever shows the
   informational "Neutron minimum: N ly" line — the old "Under the minimum" warning
   is unreachable and was removed.
-- Visual design follows `F:\Projects\neutron_mockup\mockup_v2.html`: 400 px glass box
+- Visual design follows `mockups/mockup_v2.html`: 400 px glass box
   (`nr_box` rect), header (`nr_title` orange + `nr_badge` per-state label), body rows
   (`nr_line_N_K`), next-jump box (`nr_nextbox` / `nr_nextlabel` / `nr_nextsys` /
   `nr_nextdist` / `nr_neutron`), dot strip (`nr_strip` vect polyline, `nr_mid_N` mid
@@ -355,6 +355,17 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
   `win32clipboard` via `sys.modules`; fake the hotkey Win32 layer. **Never** real
   SendInput / clipboard / hotkey registration.
 - Run with `py -3.13 -u -m pytest tests/` (3.13 = EDMC's bundled Python; see §4).
+
+### `mockups/` — HTML design mockups
+- Static browser mockups of the overlay panel, no build step. `mockup_v3.html` is
+  the current one and mirrors the shipping code: geometry and colours copied from
+  `overlay_panel.py`, all six states plus the GUARD badge, in-game placement and a
+  colour/hotkey reference. `mockup_v2.html`, `mockup.html` and `panel_preview.html`
+  are earlier concepts kept for history.
+- `Eurocaps.ttf` (the real HUD font) is deliberately **not** committed — it is a
+  third-party font from the EDMCModernOverlay install; the mockups fall back to a
+  system font without it. `mockups/README.md` explains this and the overlay's
+  drawing limits (no buttons / rounded corners / animation).
 
 ### `README.md` / `AGENTS.md` — docs
 - Must explain every file and stay in sync with the code (rule #5).

@@ -1,0 +1,408 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neutron Route — Panel Mockup v3 (overlay_panel.py faithful)</title>
+<style>
+  /* ===== Real HUD font (copied from EDMCModernOverlay fonts dir) ===== */
+  @font-face {
+    font-family: 'Eurocaps';
+    src: url('Eurocaps.ttf') format('truetype'), local('Eurocaps');
+    font-display: swap;
+  }
+
+  :root {
+    --bg:      #0a0d12;  /* C_BG      dark glass fill   */
+    --border:  #a04e00;  /* C_BORDER  dim orange        */
+    --title:   #ff7a00;  /* C_TITLE   orange            */
+    --text:    #cfd6dd;  /* C_TEXT    body              */
+    --white:   #ffffff;  /* C_WHITE   emphasised        */
+    --meta:    #8a949e;  /* C_META    secondary         */
+    --hint:    #5c6670;  /* C_HINT    faint             */
+    --blue:    #8cc8ff;  /* C_BLUE    badge / next box  */
+    --bluedim: #bfe0ff;  /* C_BLUE_DIM neutron / strip  */
+    --cyan:    #00e5ff;  /* C_CYAN    destination       */
+    --green:   #4ade80;  /* C_GREEN   ok                */
+    --yellow:  #ffd166;  /* C_YELLOW  warn / guard      */
+    --red:     #ff6b6b;  /* C_RED     error             */
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1200px 600px at 75% -10%, rgba(30,45,70,0.35), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(60,30,10,0.25), transparent 60%),
+      #05070a;
+    color: var(--text);
+    font-family: 'Eurocaps', 'Segoe UI', Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    padding: 34px 38px 60px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    color: var(--title); font-size: 20px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; margin: 0 0 6px;
+    text-shadow: 0 0 12px rgba(255,122,0,0.35);
+  }
+  p.sub { color: var(--meta); font-size: 13px; margin: 0 0 8px; max-width: 1000px; line-height: 1.55; }
+  p.sub code { color: var(--bluedim); background: rgba(140,200,255,0.08); padding: 1px 5px; border-radius: 3px; }
+  h2 {
+    color: var(--title); font-size: 13px; font-weight: 700; letter-spacing: 2.5px;
+    text-transform: uppercase; margin: 40px 0 6px;
+  }
+  p.h2sub { color: var(--hint); font-size: 12px; margin: 0 0 18px; max-width: 900px; line-height: 1.5; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 30px; align-items: flex-start; }
+  .cell { display: flex; flex-direction: column; gap: 8px; }
+  .lbl {
+    color: var(--meta); font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; display: flex; align-items: center; gap: 7px;
+  }
+  .lbl .chip { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .lbl .note { color: var(--hint); font-weight: 400; letter-spacing: 0.5px; text-transform: none; }
+
+  /* ===== The panel — geometry copied from overlay_panel.py =====
+     PANEL_W 400 · PAD 8 · HEADER_H 20 · LINE_H 22 · NEXT_BOX_H 52
+     STRIP_H 16 · AUTO_BOX_H 22 · DOT_R 4                                */
+  .nrpanel {
+    position: relative; width: 400px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.55);
+  }
+  .nrtitle {
+    position: absolute; left: 8px; top: 7px;
+    color: var(--title); font-size: 15px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  .nrbadge {
+    position: absolute; right: 8px; top: 9px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; white-space: nowrap;
+  }
+  .nrbody { position: absolute; left: 8px; right: 8px; top: 28px; }
+  .nrline { font-size: 14px; line-height: 22px; white-space: pre-wrap; }
+
+  /* next-jump box */
+  .nrnext {
+    position: relative; width: 384px; height: 52px;
+    background: var(--bg); border: 1px solid var(--blue);
+  }
+  .nrnext .nlabel { position: absolute; left: 6px; top: 5px;  color: var(--blue);   font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+  .nrnext .nsys   { position: absolute; left: 6px; top: 18px; color: var(--white);  font-size: 15px; font-weight: 700; }
+  .nrnext .ndist  { position: absolute; right: 6px; top: 20px; color: var(--blue);  font-size: 13px; font-weight: 700; }
+  .nrnext .nneut  { position: absolute; left: 6px; top: 35px; color: var(--bluedim); font-size: 11px; }
+
+  /* dot strip */
+  .nrstrip { position: relative; width: 384px; height: 16px; }
+  .nrstrip .sline { position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: var(--bluedim); opacity: 0.75; }
+  .nrstrip .sdot  { position: absolute; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--bluedim); }
+  .nrstrip .scur  { position: absolute; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--title); box-shadow: 0 0 6px rgba(255,122,0,0.8); }
+  .nrstrip .sdest { position: absolute; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 7px rgba(0,229,255,0.8); }
+
+  /* auto-plot box */
+  .nrauto {
+    position: relative; width: 384px; min-height: 22px;
+    background: var(--bg); border: 1px solid;
+  }
+  .nrauto .adot { position: absolute; left: 4px; top: 8px; width: 6px; height: 6px; border-radius: 50%; }
+  .nrauto .atxt { position: absolute; left: 16px; top: 3px; right: 6px; font-size: 13px; line-height: 16px; font-weight: 700; letter-spacing: 0.5px; }
+
+  /* spinner (3 static dots in the overlay; animated here to suggest motion) */
+  .nrspin { position: relative; height: 16px; }
+  .nrspin .sdot {
+    position: absolute; top: 4px; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--title); animation: nrpulse 1.2s infinite ease-in-out;
+  }
+  .nrspin .sdot:nth-child(2) { animation-delay: 0.2s; }
+  .nrspin .sdot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes nrpulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+  /* ===== in-game context frame ===== */
+  .frame-wrap { position: relative; width: 768px; height: 432px; border: 1px solid #2a3038; overflow: hidden;
+    background:
+      radial-gradient(500px 260px at 70% 20%, rgba(40,60,95,0.5), transparent 65%),
+      radial-gradient(420px 300px at 15% 85%, rgba(90,45,15,0.35), transparent 60%),
+      radial-gradient(1.5px 1.5px at 20% 30%, #fff 40%, transparent 41%),
+      radial-gradient(1px 1px at 65% 15%, #cfe0ff 40%, transparent 41%),
+      radial-gradient(1.5px 1.5px at 80% 60%, #fff 40%, transparent 41%),
+      radial-gradient(1px 1px at 40% 70%, #cfe0ff 40%, transparent 41%),
+      radial-gradient(1px 1px at 90% 85%, #fff 40%, transparent 41%),
+      radial-gradient(1.5px 1.5px at 55% 45%, #ffe9c9 40%, transparent 41%),
+      #04060a;
+  }
+  .frame-wrap .hud-note {
+    position: absolute; right: 10px; bottom: 8px; color: var(--hint);
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .frame-panel { position: absolute; right: 12px; top: 50%; transform: translateY(-50%) scale(0.5); transform-origin: right center; }
+
+  /* ===== reference tables ===== */
+  table.ref { border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+  table.ref th {
+    text-align: left; color: var(--title); font-size: 10px; letter-spacing: 1.5px;
+    text-transform: uppercase; border-bottom: 1px solid rgba(255,122,0,0.4);
+    padding: 4px 14px 4px 0; background: rgba(255,122,0,0.05);
+  }
+  table.ref td { border-bottom: 1px solid rgba(138,148,158,0.14); padding: 5px 14px 5px 0; color: var(--text); }
+  table.ref td.k { color: var(--bluedim); font-weight: 700; white-space: nowrap; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -2px; margin-right: 7px; border: 1px solid rgba(255,255,255,0.15); }
+  .cols { display: flex; gap: 60px; flex-wrap: wrap; align-items: flex-start; }
+</style>
+</head>
+<body>
+<h1>Neutron Route &mdash; Panel Mockup v3</h1>
+<p class="sub">
+  Faithful to the shipping code: every geometry value and colour below is taken from
+  <code>overlay_panel.py</code> (PANEL_W 400 &middot; PAD 8 &middot; HEADER_H 20 &middot; LINE_H 22 &middot;
+  NEXT_BOX_H 52 &middot; STRIP_H 16 &middot; AUTO_BOX_H 22 &middot; DOT_R 4), rendered in the real
+  <b>Eurocaps</b> HUD font. The overlay itself can only draw text, rectangles, circles and polylines
+  &mdash; no buttons, no rounded corners, no animation &mdash; so this mockup shows exactly what the
+  panel can and cannot do. Interactions happen through chat commands (<code>!nr &hellip;</code>) and
+  global hotkeys, never through the panel itself.
+</p>
+
+<h2>1 &middot; Everyday states</h2>
+<p class="h2sub">The panel is hidden entirely in the default IDLE state (no route, <code>show_idle = 0</code>).
+It appears when something needs your attention or is in flight.</p>
+<div class="row">
+
+  <div class="cell">
+    <div class="lbl"><span class="chip" style="background:var(--meta)"></span>OFF <span class="note">&mdash; plugin disabled in settings</span></div>
+    <div class="nrpanel" style="height:58px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--meta)">OFF</div>
+      <div class="nrbody">
+        <div class="nrline" style="color:var(--meta)">Switched off in settings.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cell">
+    <div class="lbl"><span class="chip" style="background:var(--meta)"></span>IDLE <span class="note">&mdash; hint enabled (show_idle = 1)</span></div>
+    <div class="nrpanel" style="height:58px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--meta)">IDLE</div>
+      <div class="nrbody">
+        <div class="nrline" style="color:var(--meta)">Plot a route in game, then !nr plot.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cell">
+    <div class="lbl"><span class="chip" style="background:var(--title)"></span>PLOTTING <span class="note">&mdash; Spansh request in flight</span></div>
+    <div class="nrpanel" style="height:118px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--title)">PLOTTING</div>
+      <div class="nrbody">
+        <div class="nrspin">
+          <span class="sdot" style="left:0"></span><span class="sdot" style="left:12px"></span><span class="sdot" style="left:24px"></span>
+        </div>
+        <div class="nrline" style="color:var(--text)">Querying Spansh route planner...</div>
+        <div class="nrline" style="color:var(--meta)">to Sol</div>
+        <div class="nrline" style="color:var(--hint)">Usually a few seconds. Long routes can take longer.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cell">
+    <div class="lbl"><span class="chip" style="background:var(--red)"></span>NO ROUTE <span class="note">&mdash; last plot attempt failed</span></div>
+    <div class="nrpanel" style="height:102px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--red)">NO ROUTE</div>
+      <div class="nrbody">
+        <div class="nrline" style="color:var(--text)">PLOT FAILED: Spansh job timed out</div>
+        <div class="nrline" style="color:var(--meta)">Try: raise supercharge, or plot from a closer system.</div>
+        <div class="nrline" style="color:var(--hint)">Retry with !nr plot.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cell">
+    <div class="lbl"><span class="chip" style="background:var(--meta)"></span>ASK <span class="note">&mdash; game route detected, offer to plot</span></div>
+    <div class="nrpanel" style="height:146px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--meta)">IDLE</div>
+      <div class="nrbody">
+        <div class="nrline" style="color:var(--text)">Plot a neutron route to Sol?</div>
+        <div class="nrline" style="color:var(--meta)">Game route: 3413 ly, 187 jumps.</div>
+        <div class="nrline" style="color:var(--meta)">Neutron minimum: 1000 ly.</div>
+        <div class="nrline" style="color:var(--meta)">Your jump range: 42.1 ly.</div>
+        <div class="nrline" style="color:var(--green)">Confirm with !nr yes &nbsp;-&nbsp; dismiss with !nr no</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<h2>2 &middot; Active route &mdash; three auto-plot states</h2>
+<p class="h2sub">The next-jump box, dot strip (orange = current, cyan = destination) and auto-plot box.
+The badge turns yellow <b>GUARD</b> when a pre-flight guard stopped auto-plot; the auto-plot box
+border/dot/text share one state colour (green ON &middot; yellow sent/skipped &middot; red failed).</p>
+<div class="row">
+
+  <div class="cell">
+    <div class="lbl"><span class="chip" style="background:var(--blue)"></span>ACTIVE <span class="note">&mdash; auto-plot armed</span></div>
+    <div class="nrpanel" style="height:170px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--blue)">ACTIVE</div>
+      <div class="nrbody">
+        <div class="nrnext">
+          <div class="nlabel">NEXT JUMP &nbsp;&middot;&nbsp; 3 / 187</div>
+          <div class="nsys">HIP 58895</div>
+          <div class="ndist">18.4 ly</div>
+          <div class="nneut">&#9883; Neutron star: HIP 58895</div>
+        </div>
+        <div class="nrstrip">
+          <div class="sline"></div>
+          <div class="sdot" style="left:74.8px"></div><div class="sdot" style="left:228.4px"></div><div class="sdot" style="left:305.2px"></div>
+          <div class="scur" style="left:149.6px"></div><div class="sdest" style="left:379px"></div>
+        </div>
+        <div class="nrauto" style="border-color:var(--green)">
+          <span class="adot" style="background:var(--green)"></span>
+          <span class="atxt" style="color:var(--green)">AUTO-PLOT ON &mdash; waiting for arrival</span>
+        </div>
+        <div class="nrline" style="color:var(--meta)">Next waypoint copied to clipboard</div>
+        <div class="nrline" style="color:var(--hint)">Cancel with !nr cancel</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cell">
+    <div class="lbl"><span class="chip" style="background:var(--yellow)"></span>GUARD <span class="note">&mdash; auto-plot skipped by a guard</span></div>
+    <div class="nrpanel" style="height:192px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--yellow)">GUARD</div>
+      <div class="nrbody">
+        <div class="nrnext">
+          <div class="nlabel">NEXT JUMP &nbsp;&middot;&nbsp; 4 / 187</div>
+          <div class="nsys">Wu Guinagi</div>
+          <div class="ndist">21.7 ly</div>
+          <div class="nneut">&#9883; Neutron star: Wu Guinagi</div>
+        </div>
+        <div class="nrstrip">
+          <div class="sline"></div>
+          <div class="sdot" style="left:74.8px"></div><div class="sdot" style="left:149.6px"></div><div class="sdot" style="left:305.2px"></div>
+          <div class="scur" style="left:226.4px"></div><div class="sdest" style="left:379px"></div>
+        </div>
+        <div class="nrauto" style="border-color:var(--yellow);min-height:44px">
+          <span class="adot" style="background:var(--yellow);top:19px"></span>
+          <span class="atxt" style="color:var(--yellow)">AUTO-PLOT SKIPPED &mdash; game window not<br>in foreground</span>
+        </div>
+        <div class="nrline" style="color:var(--meta)">Next waypoint copied to clipboard</div>
+        <div class="nrline" style="color:var(--hint)">Cancel with !nr cancel</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cell">
+    <div class="lbl"><span class="chip" style="background:var(--yellow)"></span>SENT <span class="note">&mdash; input sequence fired, awaiting journal</span></div>
+    <div class="nrpanel" style="height:170px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--blue)">ACTIVE</div>
+      <div class="nrbody">
+        <div class="nrnext">
+          <div class="nlabel">NEXT JUMP &nbsp;&middot;&nbsp; 4 / 187</div>
+          <div class="nsys">Wu Guinagi</div>
+          <div class="ndist">21.7 ly</div>
+          <div class="nneut">&#9883; Neutron star: Wu Guinagi</div>
+        </div>
+        <div class="nrstrip">
+          <div class="sline"></div>
+          <div class="sdot" style="left:74.8px"></div><div class="sdot" style="left:149.6px"></div><div class="sdot" style="left:305.2px"></div>
+          <div class="scur" style="left:226.4px"></div><div class="sdest" style="left:379px"></div>
+        </div>
+        <div class="nrauto" style="border-color:var(--yellow)">
+          <span class="adot" style="background:var(--yellow)"></span>
+          <span class="atxt" style="color:var(--yellow)">AUTO-PLOT SENT &mdash; waiting for arrival</span>
+        </div>
+        <div class="nrline" style="color:var(--meta)">Next waypoint copied to clipboard</div>
+        <div class="nrline" style="color:var(--hint)">Cancel with !nr cancel</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<h2>3 &middot; In game &mdash; right edge, vertically centred</h2>
+<p class="h2sub">On a 2K display the panel sits at the right margin (x = 2136 px, i.e.
+2560 &minus; 400 &minus; 24) and is automatically centred vertically, whatever the
+state-dependent box height. Frame shown at 30 % of a 2560 &times; 1440 screen; the panel
+itself is enlarged for legibility (its true width, 400 px, is &asymp; 16 % of the screen
+width).</p>
+<div class="frame-wrap">
+  <div class="frame-panel">
+    <div class="nrpanel" style="height:170px">
+      <div class="nrtitle">Neutron Route</div>
+      <div class="nrbadge" style="color:var(--blue)">ACTIVE</div>
+      <div class="nrbody">
+        <div class="nrnext">
+          <div class="nlabel">NEXT JUMP &nbsp;&middot;&nbsp; 3 / 187</div>
+          <div class="nsys">HIP 58895</div>
+          <div class="ndist">18.4 ly</div>
+          <div class="nneut">&#9883; Neutron star: HIP 58895</div>
+        </div>
+        <div class="nrstrip">
+          <div class="sline"></div>
+          <div class="sdot" style="left:74.8px"></div><div class="sdot" style="left:228.4px"></div><div class="sdot" style="left:305.2px"></div>
+          <div class="scur" style="left:149.6px"></div><div class="sdest" style="left:379px"></div>
+        </div>
+        <div class="nrauto" style="border-color:var(--green)">
+          <span class="adot" style="background:var(--green)"></span>
+          <span class="atxt" style="color:var(--green)">AUTO-PLOT ON &mdash; waiting for arrival</span>
+        </div>
+        <div class="nrline" style="color:var(--meta)">Next waypoint copied to clipboard</div>
+        <div class="nrline" style="color:var(--hint)">Cancel with !nr cancel</div>
+      </div>
+    </div>
+  </div>
+  <div class="hud-note">2560 &times; 1440 &middot; panel 400 px &middot; x 2136 (right) &middot; y centred</div>
+</div>
+
+<h2>4 &middot; Reference</h2>
+<div class="cols">
+  <div>
+    <table class="ref">
+      <tr><th colspan="2">Colours (overlay_panel.py)</th></tr>
+      <tr><td class="k"><span class="swatch" style="background:#0a0d12"></span>C_BG</td><td>#0a0d12 &mdash; glass fill</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#a04e00"></span>C_BORDER</td><td>#a04e00 &mdash; panel border</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#ff7a00"></span>C_TITLE</td><td>#ff7a00 &mdash; title / plotting / current</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#cfd6dd"></span>C_TEXT</td><td>#cfd6dd &mdash; body text</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#8a949e"></span>C_META</td><td>#8a949e &mdash; secondary</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#5c6670"></span>C_HINT</td><td>#5c6670 &mdash; faint hints</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#8cc8ff"></span>C_BLUE</td><td>#8cc8ff &mdash; active badge / next box</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#bfe0ff"></span>C_BLUE_DIM</td><td>#bfe0ff &mdash; neutron line / strip</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#00e5ff"></span>C_CYAN</td><td>#00e5ff &mdash; destination marker</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#4ade80"></span>C_GREEN</td><td>#4ade80 &mdash; ok / confirm</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#ffd166"></span>C_YELLOW</td><td>#ffd166 &mdash; warn / guard / sent</td></tr>
+      <tr><td class="k"><span class="swatch" style="background:#ff6b6b"></span>C_RED</td><td>#ff6b6b &mdash; error / no route</td></tr>
+    </table>
+  </div>
+  <div>
+    <table class="ref">
+      <tr><th colspan="2">Hotkeys (hotkey.cfg)</th></tr>
+      <tr><td class="k">Ctrl+Alt+J</td><td>show / hide panel</td></tr>
+      <tr><td class="k">Ctrl+Alt+Y</td><td>confirm plot (!nr yes)</td></tr>
+      <tr><td class="k">Ctrl+Alt+N</td><td>dismiss (!nr no)</td></tr>
+      <tr><td class="k">Ctrl+Alt+U</td><td>auto-plot ON</td></tr>
+      <tr><td class="k">Ctrl+Alt+I</td><td>auto-plot OFF</td></tr>
+    </table>
+    <table class="ref" style="margin-top:18px">
+      <tr><th colspan="2">Chat commands</th></tr>
+      <tr><td class="k">!nr plot</td><td>plot to game-route destination</td></tr>
+      <tr><td class="k">!nr yes / no</td><td>confirm / dismiss the ask</td></tr>
+      <tr><td class="k">!nr cancel</td><td>cancel the active route</td></tr>
+      <tr><td class="k">!nr status</td><td>route + jump-range summary</td></tr>
+      <tr><td class="k">!nr help</td><td>command list</td></tr>
+    </table>
+  </div>
+</div>
+
+<p class="sub" style="margin-top:34px;color:var(--hint);font-size:11px">
+  Preview-only approximations: Eurocaps metrics differ slightly from the overlay renderer, the spinner is
+  animated here (three static dots in-game), and the glow/shadows are presentation only &mdash; the overlay
+  draws flat text, 1 px borders, solid fills and circles.
+</p>
+
+</body>
+</html>
