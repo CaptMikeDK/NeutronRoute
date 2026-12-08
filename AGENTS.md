@@ -20,8 +20,10 @@ rules that keep the project safe to run next to other EDMC plugins.
 4. **Verify before claiming done.** After the final edit, run a fresh verification
    command and confirm exit code `0`. For this project that means:
    `ruff check . --config "F:\Projects\pyproject.toml"`,
-   `python -u -m pytest tests/`, and `python -m py_compile <every module>`.
-   Quote the command and its passing output. Never say "done / fixed / working"
+   `py -3.13 -u -m pytest tests/`, and `py -3.13 -m py_compile <every module>`.
+   **Always use Python 3.13** (`py -3.13`) — the version EDMC bundles — never the
+    default `python` (3.15.x); see §4. Quote the command and its passing output.
+    Never say "done / fixed / working"
    without it.
 5. **Keep README.md and AGENTS.md updated.** Any change to a file's behaviour, a new
    config key, a new module, or a changed contract must be reflected in both docs in
@@ -352,7 +354,7 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
 - Patch `game_is_foreground` / `_journal_blocked_state` / `key_combo`; fake
   `win32clipboard` via `sys.modules`; fake the hotkey Win32 layer. **Never** real
   SendInput / clipboard / hotkey registration.
-- Run with `python -u -m pytest tests/`.
+- Run with `py -3.13 -u -m pytest tests/` (3.13 = EDMC's bundled Python; see §4).
 
 ### `README.md` / `AGENTS.md` — docs
 - Must explain every file and stay in sync with the code (rule #5).
@@ -412,16 +414,22 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
 - **`websearch` tool is broken** (HTTP 402). Use
   `python C:\Users\mkrho\.config\opencode\tools\ddg_search.py "query" [n]` or
   `webfetch` on known URLs.
-- **Local Python is 3.15.2**; its `marshal`/`dis` cannot load EDMC's 3.13 `.pyc`
-  files. Read EDMC source from GitHub raw URLs instead.
+- **Correct Python for verification is 3.13** — the version EDMC bundles. Invoke it
+  as `py -3.13` (installed at
+  `C:\Users\mkrho\AppData\Local\Python\pythoncore-3.13-64\python.exe`, pytest 9.2.0
+  installed there). The bare `python` on PATH is **3.15.2** — do NOT use it for
+  pytest / py_compile: 3.15 accepts things 3.13 rejects, which once let a broken
+  import slip through to EDMC. Its `marshal`/`dis` also cannot load EDMC's 3.13
+  `.pyc` files — read EDMC source from GitHub raw URLs instead.
 - **EDMC bundles Python 3.13** (`python313.dll`), which is *older* than the dev
   machine's 3.15.2. Its `ctypes.wintypes` is missing attributes that newer CPython
   added — notably `HCURSOR` (also `HCONV`, `HCONVLIST`, `HDDEDATA`, `HDROP`,
   `HFILE`, `HRESULT`, `HSZ`). Referencing one of these at import time makes the
   **whole plugin fail to load** inside EDMC (seen in `EDMarketConnector.log`:
-  `AttributeError: module 'ctypes.wintypes' has no attribute 'HCURSOR'`). The test
-  suite runs on 3.15.2 and would never catch it, so `neutron_hotkey.py` uses
-  `wt.HANDLE` (layout-identical to every Win32 handle typedef) instead of
+  `AttributeError: module 'ctypes.wintypes' has no attribute 'HCURSOR'`). Running
+  the suite on 3.13 (rule #4) catches such mistakes directly; on top of that
+  `neutron_hotkey.py` uses `wt.HANDLE` (layout-identical to every Win32 handle
+  typedef) instead of
   `wt.HCURSOR`, and `tests/test_neutron_hotkey.py::TestPy313Compat` reproduces the
   3.13 environment in a subprocess to guard against regressions. **Before using any
   `ctypes.wintypes` attribute, confirm it exists on 3.13.**
@@ -444,8 +452,8 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
 ```powershell
 cd F:\Projects\NeutronRoute
 ruff check . --config "F:\Projects\pyproject.toml"
-python -u -m pytest tests/
-python -m py_compile load.py neutron_config.py spansh_client.py neutron_state.py `
+py -3.13 -u -m pytest tests/
+py -3.13 -m py_compile load.py neutron_config.py spansh_client.py neutron_state.py `
     jump_range.py overlay_panel.py chat_commands.py neutron_autoplot.py neutron_hotkey.py
 ```
 
