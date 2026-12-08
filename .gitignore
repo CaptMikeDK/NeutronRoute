@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Tooling caches
+.ruff_cache/
+.pytest_cache/
+
+# Runtime state (written by the plugin next to the code)
+neutron_route.json
+neutron_autoplot.json
