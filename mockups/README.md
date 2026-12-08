@@ -1,7 +1,10 @@
 # Design mockups
 
 Static HTML mockups of the NeutronRoute overlay panel. Open them in any browser —
-no build step, no server.
+no build step, no server. They are also published live via GitHub Pages:
+<https://captmikedk.github.io/NeutronRoute/mockups/mockup_v3.html>.
+`preview_ingame.png` is a rendered capture of the in-game placement (right edge,
+vertically centred) used on the repo front page.
 
 | File | What it is |
 | --- | --- |

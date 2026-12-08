@@ -10,6 +10,14 @@ neutron highway to ride.
 It is a slim, standalone plugin with its own config namespace, no shared
 ports and no shared state — it runs happily alongside other EDMC plugins.
 
+![NeutronRoute overlay panel in game — ACTIVE state, right edge, vertically centred](mockups/preview_ingame.png)
+
+*The overlay panel in game (ACTIVE state, right edge, vertically centred on a
+2560 × 1440 screen). The full design mockup lives in
+[`mockups/`](mockups/) — open [`mockup_v3.html`](mockups/mockup_v3.html) in a
+browser for every panel state, or view it live at
+<https://captmikedk.github.io/NeutronRoute/mockups/mockup_v3.html>.*
+
 ---
 
 ## Features
