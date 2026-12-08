@@ -245,3 +245,5 @@ follow when changing this code.
 Released under the [MIT License](LICENSE).
 
 Neutron routing data comes from [Spansh](https://spansh.co.uk).
+
+Made by **CaptMike** ([github.com/CaptMikeDK](https://github.com/CaptMikeDK)).
