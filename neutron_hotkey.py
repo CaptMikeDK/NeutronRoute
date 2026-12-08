@@ -135,7 +135,12 @@ if IS_WINDOWS:  # pragma: no cover - prototypes only exist on Windows
             ("cbWndExtra", ctypes.c_int),
             ("hInstance", wt.HINSTANCE),
             ("hIcon", wt.HICON),
-            ("hCursor", wt.HCURSOR),
+            # HCURSOR is a handle typedef (void*), so wt.HANDLE is
+            # layout-identical. Use it instead of wt.HCURSOR: that attribute
+            # does not exist in ctypes.wintypes on every supported Python
+            # (EDMC bundles 3.13, which lacks it — referencing it made the
+            # whole plugin fail to import there).
+            ("hCursor", wt.HANDLE),
             ("hbrBackground", wt.HBRUSH),
             ("lpszMenuName", wt.LPCWSTR),
             ("lpszClassName", wt.LPCWSTR),

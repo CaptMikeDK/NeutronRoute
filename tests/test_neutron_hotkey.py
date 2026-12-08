@@ -414,3 +414,70 @@ class TestReadHotkeyMap:
     def test_accepts_path_and_str(self, tmp_path):
         self._write(tmp_path, "hotkey = Ctrl+J\n")
         assert read_hotkey_map(str(tmp_path)) == read_hotkey_map(tmp_path)
+
+
+class TestPy313Compat:
+    """Regression guard for the Python version EDMC actually bundles.
+
+    EDMC ships its own CPython (3.13), whose ``ctypes.wintypes`` has **no**
+    ``HCURSOR`` — it was only added in a later release. The dev/test machine
+    runs a newer Python where the attribute exists, so a plain import here can
+    never catch a reference to it. EDMC's log showed the consequence: the whole
+    plugin failed to load with ``AttributeError: module 'ctypes.wintypes' has
+    no attribute 'HCURSOR'`` raised while defining ``_WNDCLASSW``.
+
+    These tests reproduce that environment in a throw-away subprocess (so no
+    module state leaks into the rest of the suite) and assert the plugin still
+    imports cleanly. Importing ``neutron_hotkey`` only defines classes and sets
+    ctypes function prototypes — it never calls RegisterHotKey or creates a
+    window — so the subprocess touches no real Win32 state.
+    """
+
+    # wintypes attributes present on newer CPython but absent on EDMC's 3.13.
+    # Referencing any of them at import time breaks the plugin inside EDMC.
+    PY313_MISSING = ("HCURSOR", "HCONV", "HCONVLIST", "HDDEDATA", "HDROP", "HFILE", "HRESULT", "HSZ")
+
+    def _run_import_probe(self, missing):
+        """Import neutron_hotkey in a subprocess with ``missing`` stripped."""
+        import subprocess
+        import sys
+        from pathlib import Path
+
+        strip = "".join(f"if hasattr(wt, {name!r}): del wt.{name}\n" for name in missing)
+        code = (
+            "import ctypes.wintypes as wt\n"
+            f"{strip}"
+            "import neutron_hotkey\n"
+            "assert hasattr(neutron_hotkey, '_WNDCLASSW')\n"
+            "print('IMPORT-OK')\n"
+        )
+        plugin_dir = str(Path(neutron_hotkey.__file__).resolve().parent)
+        return subprocess.run(
+            [sys.executable, "-c", code],
+            check=False,  # we inspect returncode/stderr ourselves
+            capture_output=True,
+            text=True,
+            cwd=plugin_dir,
+        )
+
+    def test_imports_without_py313_missing_wintypes(self):
+        # Simulate EDMC's Python 3.13: strip every wintypes attribute that is
+        # missing there, then import. Must not raise AttributeError.
+        if not neutron_hotkey.IS_WINDOWS:  # pragma: no cover - non-Windows dev
+            pytest.skip("_WNDCLASSW only exists on Windows")
+        result = self._run_import_probe(self.PY313_MISSING)
+        assert result.returncode == 0, (
+            f"neutron_hotkey failed to import without the 3.13-missing wintypes attributes:\n{result.stderr}"
+        )
+        assert "IMPORT-OK" in result.stdout
+
+    def test_wndclass_uses_handle_not_hcursor(self):
+        # Direct check: the struct field that EDMC's 3.13 cannot resolve must
+        # be a plain handle, not wt.HCURSOR.
+        if not neutron_hotkey.IS_WINDOWS:  # pragma: no cover - non-Windows dev
+            pytest.skip("_WNDCLASSW only exists on Windows")
+        import ctypes.wintypes as wt
+
+        field_types = {name: ftype for name, ftype in neutron_hotkey._WNDCLASSW._fields_}
+        assert "hCursor" in field_types
+        assert field_types["hCursor"] is wt.HANDLE

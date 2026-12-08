@@ -330,7 +330,7 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
   patches `load.register_hotkey` with a `FakeHotkey`. The parser / `read_hotkey_map` /
   `read_hotkey_config` / `format_hotkey` are pure and tested directly (no Win32).
 
-### `tests/` — unit tests (369, all passing)
+### `tests/` — unit tests (388, all passing)
 - Files: `test_spansh_client.py`, `test_neutron_config.py`, `test_neutron_state.py`,
   `test_jump_range.py`, `test_overlay_panel.py`, `test_chat_commands.py`,
   `test_neutron_hotkey.py`, `test_load_orchestration.py`; `conftest.py` provides the
@@ -339,7 +339,10 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
   `overlay_panel` (`build_payloads` is pure; plus `toggle()` / `hidden` show-hide
   semantics and `_effective_y` vertical centring), `neutron_hotkey` (lifecycle with the Win32 layer faked — **never** a real
   hotkey, plus the pure `parse_hotkey` / `_key_to_vk` / `format_hotkey` / `read_hotkey_map`
-  / `read_hotkey_config` combo parsing and per-action `hotkey.cfg` fallback),
+  / `read_hotkey_config` combo parsing and per-action `hotkey.cfg` fallback, and
+  `TestPy313Compat` which re-imports the module in a subprocess with the
+  Python-3.13-missing `ctypes.wintypes` attributes stripped — see the env-quirks
+  note),
   `chat_commands`, and load.py orchestration
   (journal hooks, plot worker, autoplot thread incl. the guard-skip vs real-failure
   mapping, and the hotkey wiring: all five actions register on start / tear down on
@@ -411,6 +414,17 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
   `webfetch` on known URLs.
 - **Local Python is 3.15.2**; its `marshal`/`dis` cannot load EDMC's 3.13 `.pyc`
   files. Read EDMC source from GitHub raw URLs instead.
+- **EDMC bundles Python 3.13** (`python313.dll`), which is *older* than the dev
+  machine's 3.15.2. Its `ctypes.wintypes` is missing attributes that newer CPython
+  added — notably `HCURSOR` (also `HCONV`, `HCONVLIST`, `HDDEDATA`, `HDROP`,
+  `HFILE`, `HRESULT`, `HSZ`). Referencing one of these at import time makes the
+  **whole plugin fail to load** inside EDMC (seen in `EDMarketConnector.log`:
+  `AttributeError: module 'ctypes.wintypes' has no attribute 'HCURSOR'`). The test
+  suite runs on 3.15.2 and would never catch it, so `neutron_hotkey.py` uses
+  `wt.HANDLE` (layout-identical to every Win32 handle typedef) instead of
+  `wt.HCURSOR`, and `tests/test_neutron_hotkey.py::TestPy313Compat` reproduces the
+  3.13 environment in a subprocess to guard against regressions. **Before using any
+  `ctypes.wintypes` attribute, confirm it exists on 3.13.**
 - EDMC install: `C:\Program Files (x86)\EDMarketConnector` (`library.zip`, `plugins\`,
   `EDMarketConnector.exe`, `python313.dll`).
 - **Overlay HUD font is Eurocaps** (the Elite Dangerous cockpit font), set globally via
