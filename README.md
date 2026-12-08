@@ -10,12 +10,12 @@ neutron highway to ride.
 It is a slim, standalone plugin with its own config namespace, no shared
 ports and no shared state — it runs happily alongside other EDMC plugins.
 
-![NeutronRoute overlay panel in game — ACTIVE state, right edge, vertically centred](mockups/preview_ingame.png)
+![NeutronRoute panel design mockup v3 — every panel state in the Eurocaps HUD font](mockups/preview.png)
 
-*The overlay panel in game (ACTIVE state, right edge, vertically centred on a
-2560 × 1440 screen). The full design mockup lives in
+*The design mockup (v3): every panel state — OFF, IDLE, PLOTTING, NO ROUTE, ASK,
+ACTIVE, GUARD, SENT — rendered in the real Eurocaps HUD font. The mockup lives in
 [`mockups/`](mockups/) — open [`mockup_v3.html`](mockups/mockup_v3.html) in a
-browser for every panel state, or view it live at
+browser, or view it live at
 <https://captmikedk.github.io/NeutronRoute/mockups/mockup_v3.html>.*
 
 ---
