@@ -354,6 +354,10 @@ The only file EDMC loads directly. Everything else is imported by it. Responsibi
 ### `README.md` / `AGENTS.md` — docs
 - Must explain every file and stay in sync with the code (rule #5).
 
+### `LICENSE` — MIT license
+- Standard MIT text, copyright holder **CaptMikeDK** (2026). The README's License
+  section links to it; if the holder name ever changes, update both together.
+
 ---
 
 ## 3. Key contracts & invariants

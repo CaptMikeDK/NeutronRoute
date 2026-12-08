@@ -227,4 +227,6 @@ follow when changing this code.
 
 ## License
 
+Released under the [MIT License](LICENSE).
+
 Neutron routing data comes from [Spansh](https://spansh.co.uk).
